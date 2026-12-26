@@ -3,13 +3,7 @@
 // shelfGet uses shelf_get. Note: shelf_move declares rename_all = "snake_case" in
 // shelf.rs, so moveTo must send folder_id (snake_case) — unlike every other call
 // here, which is camelCase.
-import { t } from './shell.js';
-
-const T = window.__TAURI__;
-const invoke = (cmd, args = {}) => {
-  if (!T?.core?.invoke) return Promise.reject(new Error(t('err.noBackend')));
-  return T.core.invoke(cmd, args);
-};
+import { invoke } from './shell.js';
 
 export const lib = {
   // reading
@@ -58,27 +52,6 @@ export const lib = {
   },
   exportBackup: (destPath) => invoke('export_library_backup', { destPath }),
   importBackup: (srcPath) => invoke('import_library_backup', { srcPath }),
-
-  metadata: {
-    getConfig: () => invoke('metadata_get_config'),
-    setConfig: (cfg) => invoke('metadata_set_config', { cfg }),
-    search: (bookId, query, providers = null, limit = 12) =>
-      invoke('metadata_search', { bookId, query, providers, limit }),
-    detail: (bookId, provider, externalId) => invoke('metadata_detail', { bookId, provider, externalId }),
-    get: (bookId) => invoke('metadata_get', { bookId }),
-    bind: (bookId, provider, externalId, matchKind, options) =>
-      invoke('metadata_bind', { bookId, provider, externalId, matchKind, options }),
-    unbind: (bookId) => invoke('metadata_unbind', { bookId }),
-    automatch: (bookIds = null, dryRun = false) =>
-      invoke('metadata_automatch', { bookIds, dryRun }),
-    listPending: () => invoke('metadata_list_pending'),
-    coverPath: (bookId) => invoke('metadata_cover_local_path', { bookId }),
-    openPage: (bookId) => invoke('metadata_open_source_page', { bookId }),
-    saveManual: (bookId, patch) => invoke('metadata_save_manual', { bookId, patch }),
-    refresh: (bookId) => invoke('metadata_refresh', { bookId }),
-    shelfIndex: () => invoke('metadata_shelf_index'),
-    cacheStatus: (bookId, query = null) => invoke('metadata_cache_status', { bookId, query }),
-  },
 };
 
 export { invoke };

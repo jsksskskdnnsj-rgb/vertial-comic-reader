@@ -7,7 +7,6 @@ import { parseComicName } from '../src/name-parse.js';
 import { reviewGroups } from '../src/same-book.js';
 import { tunePerf, coverWarmBatch } from '../src/decode-budget.js';
 import { summarizeFolder } from '../src/folder-scan.js';
-import { scoreTitle } from '../src/title-score.js';
 
 const one = parseComicName('海贼王 第1-50话');
 assert.equal(one.base, '海贼王');
@@ -84,14 +83,5 @@ const summary = summarizeFolder(files);
 assert.equal(summary.subfolders, 30);
 assert.equal(summary.subfolderNames.length, 24);
 assert.equal(summary.images, 30);
-
-const han = scoreTitle('進擊的巨人', { title: '进击的巨人', aliases: [] });
-assert.equal(han.kind, 'exact');
-assert.ok(han.confidence >= 90);
-const romaji = scoreTitle('Ōkami', { title: 'Okami' });
-assert.equal(romaji.kind, 'exact');
-const local = scoreTitle(' solo leveling 汉化 ', { title: 'Solo Leveling', aliases: ['나 혼자만 레벨업'] });
-assert.ok(local.kind === 'exact' || local.kind === 'strong');
-assert.ok(local.confidence >= 80);
 
 console.log('test-core-algo: ok', { reviewMs: Math.round(reviewMs), fastMs: Math.round(fastMs) });

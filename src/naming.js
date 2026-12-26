@@ -1,11 +1,4 @@
 // Stable natural ordering for comic filenames, including full-width and Chinese numerals.
-// v0.6: compareNames / sortBy added so books can be sorted as objects (the v0.5.1 library sorted
-// names and looked the books back up by name, which duplicated one of two same-named books and
-// dropped the other). sortSources is unchanged.
-// v0.6.2: Chinese numerals are converted ONLY in chapter-style names (第N话/章/卷/集/回/部/期/节/篇), no longer
-// anywhere in a name: 《二十四孝》 and 《十万个冷笑话》 used to be ordered by the numbers 24 and 10, and any title
-// starting with 一/二/三/十 was mangled. New: compareTitles / sortByTitle, an alphabetical A-Z order with zh-CN
-// collation (Chinese by reading) for the library's "Title A-Z" sort; it never converts numerals.
 const cnDigits={'零':0,'〇':0,'一':1,'二':2,'两':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
 export function chineseNumber(s){
  if(/^\d+$/.test(s))return Number(s);

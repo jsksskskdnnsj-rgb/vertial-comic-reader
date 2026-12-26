@@ -1,6 +1,5 @@
-//! Tables used by the reader (split from design/claude-v04/reader_backend.rs `pub mod db`).
+//! Tables used by the reader.
 //!
-//! ADAPTED per INTEGRATION_NOTES §3: there is no `books` table — the existing
 //! `shelf` table IS the book table. Design field mapping:
 //!   books.id          -> shelf.id
 //!   books.title       -> shelf.name
@@ -264,7 +263,6 @@ pub fn save_progress(
 ) -> Result<(), ReaderError> {
     // progress.updated_at keeps the design's unix-ms convention (internal to this
     // table); shelf.updated_at uses the app's unix-secs convention (crate::now_secs)
-    // so v0.3.x "recently read" ordering keeps working — INTEGRATION_NOTES §3.
     let now_ms = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_millis() as i64)
@@ -274,7 +272,6 @@ pub fn save_progress(
                    ON CONFLICT(book_id) DO UPDATE SET page=excluded.page, frac=excluded.frac, updated_at=excluded.updated_at",
         params![id, p.page, p.frac.clamp(0.0, 0.9999), now_ms],
     )?;
-    // Mirror into shelf (INTEGRATION_NOTES §3): last_page + updated_at, finished sticky.
     c.execute(
         "UPDATE shelf SET last_page=?2, updated_at=?3, finished=CASE WHEN ?4 THEN 1 ELSE finished END WHERE id=?1",
         params![id, p.page, crate::now_secs(), reached_end],

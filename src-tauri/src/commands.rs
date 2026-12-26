@@ -1,6 +1,5 @@
-//! Reader core commands (split from design/claude-v04/reader_backend.rs `pub mod commands`).
+//! Reader core commands.
 //!
-//! ADAPTED per INTEGRATION_NOTES §3:
 //! - `open_blocking` reads the book row from `shelf` via crate::db (no `books` table).
 //! - SourceKind::Images branch is IMPLEMENTED via `scan::scan_images` on the shelf
 //!   paths array (the design returned Unsupported there).

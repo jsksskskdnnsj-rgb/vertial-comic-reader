@@ -1,5 +1,3 @@
-//! Adapter commands designed in INTEGRATION_NOTES §2.3: the design frontend
-//! (home.js / library / reader-boot) calls these, but the design backend package
 //! has no implementation for them. They bridge the new frontend to the existing,
 //! verified `shelf` machinery in main.rs.
 //!
@@ -61,7 +59,6 @@ pub struct RecentAdded {
 
 /// Books with reading progress (a `progress` row or shelf.last_page > 0),
 /// most recently read first. page/frac come from `progress`, falling back to
-/// shelf.last_page / 0 (INTEGRATION_NOTES §2.3).
 #[tauri::command]
 pub fn list_recent_books(limit: i64) -> Result<Vec<RecentBook>, String> {
     let conn = crate::db_conn()?;
@@ -235,7 +232,6 @@ fn import_zip(
             if f.is_dir() {
                 continue;
             }
-            // v0.3.x semantics: total_size sums ALL entries; page_count counts images only.
             total_size += f.size() as i64;
             if is_import_image(Path::new(f.name())) {
                 page_count += 1;
@@ -325,7 +321,6 @@ struct ImportProgress {
 }
 
 /// Rust-side import mirroring the verified v0.3.x frontend pipeline
-/// (INTEGRATION_NOTES §2.3): zip/cbz paths become zip books, folder paths
 /// become folder books, loose image files accumulate into ONE `images` book
 /// named `<first stem> 等<N>张` with total_size 0. Exact (kind, paths)
 /// duplicates count as skipped. folder_id (JS `folderId`) sets shelf.folder_id.
@@ -376,7 +371,6 @@ fn import_paths_inner(
         }
     }
     if !loose.is_empty() {
-        // v0.3.x: loose images are naturally sorted by file name into one book.
         loose.sort_by(|a, b| {
             natord::compare_ignore_case(&file_name_of(Path::new(a)), &file_name_of(Path::new(b)))
         });
@@ -586,7 +580,6 @@ pub fn reveal_book(book_id: i64) -> Result<(), String> {
 }
 
 /// Re-point a zip/folder book at a new source path: replaces paths[0] and sets
-/// scan_sig = NULL so the next open_book rescans (INTEGRATION_NOTES §2.3).
 #[tauri::command]
 pub fn relink_book(book_id: i64, path: String) -> Result<(), String> {
     let conn = crate::db_conn()?;

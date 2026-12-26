@@ -1,5 +1,4 @@
 //! Prioritised, cancellable extraction queue
-//! (split from design/claude-v04/reader_backend.rs `pub mod extractor`, unchanged).
 
 use crate::cache::*;
 use crate::error::ReaderError;

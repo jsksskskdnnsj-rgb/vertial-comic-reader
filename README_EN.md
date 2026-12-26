@@ -64,7 +64,6 @@ mh-reader/
     settings.html
     reader.html        # reader (virtual list in reader.js)
     mh-ui.css          # UI styles; the v0.7 soft-light theme is at the end
-  archive/legacy-ui/   # frozen v0.3 UI, not included in the app bundle
   src-tauri/
     tauri.conf.json
     src/               # commands, extractor, SQLite, mhpage / mhcover / mhfile

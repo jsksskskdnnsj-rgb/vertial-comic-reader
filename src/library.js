@@ -3,15 +3,7 @@
 // page_edit_info, reset_page_edits, relink_book, reveal_book).
 // Views: ?view=recent (started books) | ?view=marked (bookmarked books), ?q=<search>,
 // ?sort=recent|added|name, folder filter in the left panel.
-// v0.6: first paint happens as soon as shelf_list/folder_list return; episode labels, bookmark
-// counts, missing flags and edit flags arrive afterwards (page_edit_info is capped at 8 parallel
-// calls); name sort sorts the book objects (no duplicate/dropped same-name books); a click that
-// closes the menu no longer opens the book underneath; keyboard support on cards and folders;
-// type badge + progress strip on covers; "details" opens the book page.
-// v0.6.3: reading-status filter (All / Unread / In progress / Finished, with counts) and a grid/list view switch; the folder
-// filter, status filter and view mode are remembered next to the sort (prefs libFolder / libStatus / libMode / libSort); ?status=
-// overrides the saved status like ?sort= does. Filtering and status rules live in library-filters.js (pure, unit-tested).
-import { invoke, t, esc, toast, bootPage, prefs, confirmDialog, promptDialog, ago } from './shell.js';
+import { invoke, t, esc, toast, bootPage, prefs, confirmDialog, promptDialog, ago, errText } from './shell.js';
 import { onPage } from './page-life.js';
 import { lib } from './api.js';
 import { mountShell, coverUrl, wireCoverFallback } from './shell-ui.js';
@@ -243,9 +235,6 @@ function bookMenu(btn, b) {
       renderGrid();
     } },
     { a: 'details', label: t('lib.details'), fn: () => (location.href = `book.html?book=${b.id}`) },
-    { a: 'meta', label: t('meta.matchMenu'), fn: async () => act.matchMetadata(b, { onBound: () => load(true) }) },
-    { a: 'metadesk', label: t('meta.deskLink'), fn: () => { location.href = `meta.html?book=${b.id}`; } },
-    { a: 'metaopen', label: t('meta.openInBrowser'), fn: () => act.openMetadataPage(b) },
     { a: 'rename', label: t('lib.rename'), fn: async () => reload(await act.renameBook(b)) },
     { a: 'move', label: t('lib.moveTo'), fn: () => moveMenu(b, r.left, r.bottom + 5) },
     '-',
@@ -287,7 +276,6 @@ async function askName(title, value = '') {
   const name = await promptDialog({ title, value, placeholder: t('lib.folderName'), ok: t('common.save'), cancel: t('common.cancel') });
   return typeof name === 'string' && name.trim() ? name.trim() : null;
 }
-const errText = (e) => String(e?.detail ?? e?.message ?? e);
 async function newFolder() {
   const name = await askName(t('lib.newFolder'));
   if (!name) return;

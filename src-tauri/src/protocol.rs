@@ -1,5 +1,4 @@
 //! mhpage:// protocol
-//! (split from design/claude-v04/reader_backend.rs `pub mod protocol`, unchanged).
 //!
 //! Windows/WebView2 URL:  http://mhpage.localhost/{book_id}/{virtual_idx}?v={variant}&s={sig}[&r={retry}]
 
@@ -187,13 +186,7 @@ pub fn serve_theme_file(req: &http::Request<Vec<u8>>) -> http::Response<Vec<u8>>
         return theme_status(403);
     }
     let name = file.file_name().and_then(|n| n.to_str()).unwrap_or("");
-    let allowed = name.starts_with("hero-custom.")
-        || name.starts_with("banner-custom.")
-        || file.parent()
-            .and_then(|p| p.file_name())
-            .and_then(|n| n.to_str())
-            .map(|n| n == "metadata-covers")
-            .unwrap_or(false);
+    let allowed = name.starts_with("hero-custom.") || name.starts_with("banner-custom.");
     if !allowed {
         return theme_status(403);
     }

@@ -1,11 +1,10 @@
-//! Shared reader data types (split from design/claude-v04/reader_backend.rs `pub mod model`).
+//! Shared reader data types.
 
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
 /// (book_id, virtual_page_idx, variant). variant 0 = full size, N = max width N px (160 = thumbnail).
 pub type Key = (i64, u32, u16);
-/// Whitelist: bounds cache variants. 240 added per INTEGRATION_NOTES §3.4 (cover width).
 pub const VARIANTS: [u16; 7] = [0, 160, 240, 800, 1200, 1600, 2400];
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

@@ -1,4 +1,4 @@
-//! Reader error type (split from design/claude-v04/reader_backend.rs `pub mod error`).
+//! Reader error type.
 
 use serde::Serialize;
 
