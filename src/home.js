@@ -1,8 +1,6 @@
 // home.js - banner (its own custom image, independent of the window background), stacked reading-history
 // cards (list_recent_books; click resumes), drop import, quick tiles, recently added.
-// v0.6: history is a stack of progress cards (the chapter-list panel is gone); drag-over highlight
-// no longer flickers; reset errors are reported; banner changes re-apply without a reload.
-import { T, invoke, t, esc, ago, toast, bootPage } from './shell.js';
+import { T, invoke, t, esc, ago, toast, bootPage, errText } from './shell.js';
 import { onPage } from './page-life.js';
 import { lib } from './api.js';
 import { mountShell, coverUrl, wireCoverFallback, watchDrops, applyBackground } from './shell-ui.js';
@@ -17,7 +15,6 @@ mountShell('home');
 wireCoverFallback();
 
 const $ = (id) => document.getElementById(id);
-const errText = (e) => String(e?.detail ?? e?.message ?? e);
 const skeletons = (n, kind) => Array.from({ length: n }, () => `<div class="skel skel--${kind}" aria-hidden="true"></div>`).join('');
 
 async function doImport(paths) {

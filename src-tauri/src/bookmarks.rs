@@ -1,5 +1,4 @@
 //! Bookmarks anchored to the IMAGE, not the page number.
-//! Split from design/claude-v04/reader_backend.rs `pub mod bookmarks`, unchanged.
 //! Identity = the page's name inside the source, exactly as stored in pages_meta.name:
 //!   ZIP: the entry's full path (normalised to '/'), folder book: path relative to the book folder, loose images: absolute path.
 //! page_hint is only a cache of "where it was last seen". Resolution NEVER uses the hint to pick an image:

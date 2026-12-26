@@ -1,11 +1,10 @@
-//! Covers for Home/Library lists (ported from design/claude-v04/cover_protocol.rs).
+//! Covers for Home/Library lists.
 //!
 //! Why a second protocol: `mhpage` only serves books that are OPEN in the reader (the extractor keeps
 //! two BookMeta in RAM). Lists show dozens of covers, so they get persisted 240px JPEG files:
 //!     {data}/covers/{book_id}.jpg      URL: http://mhcover.localhost/{book_id}?v={coverVer}
 //!
 //! `serve_cover` / `cover_handle` / `CoversDir` are ported as written in the design.
-//! `ensure_cover` internals are REWRITTEN per INTEGRATION_NOTES §3.3: they do NOT use
 //! the extractor. The first page's bytes come from the verified machinery instead:
 //!   zip    -> open the archive directly with zip::ZipArchive, first image entry
 //!   folder -> first file of crate::list_images (walk_dir)

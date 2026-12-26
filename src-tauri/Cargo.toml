@@ -9,8 +9,7 @@ edition = "2021"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-# `unstable` enables the embedded child webview (Window::add_child). Does not set the app version.
-tauri = { version = "2", features = ["tray-icon", "unstable"] }
+tauri = { version = "2", features = ["tray-icon"] }
 tauri-plugin-dialog = "2"
 tauri-plugin-single-instance = "2"
 serde = { version = "1", features = ["derive"] }
@@ -30,11 +29,6 @@ http = "1"
 # displayed as-is by the webview (see extractor::sniff). Covers and resized
 # slices cannot decode them — do not add avif to DECODE_EXTS until this line grows `avif`.
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif", "bmp"] }
-reqwest = { version = "0.11", default-features = false, features = ["json", "rustls-tls", "socks"] }
-tokio = { version = "1", features = ["time"] }
-url = "2"
-regex = "1"
-serde_yaml = "0.9"
 
 [target.'cfg(windows)'.dependencies]
 # Stable bindings for the Win32 file-id calls. The std methods that expose
@@ -44,3 +38,12 @@ windows-sys = { version = "0.61.2", features = ["Win32_Storage_FileSystem"] }
 [features]
 default = ["custom-protocol"]
 custom-protocol = ["tauri/custom-protocol"]
+
+# Size optimization for release builds.
+# Note: intentionally omits `panic = "abort"` because adapters/archives/extractor/pipeline/scan
+# rely on `std::panic::catch_unwind` to survive corrupt archives and images.
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = "symbols"

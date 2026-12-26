@@ -9,7 +9,7 @@ import { resolve, episodeAt, prevTarget, nextTarget, tickFractions, episodeLabel
 import { findNearby, thumbVirtualIndex, bookmarkTicks, BookmarkPanel } from './bookmarks.js';
 import { HistoryStack, ThumbStrip } from './reader-panels.js';
 import { AutoScroll, openPageDirectory } from './reader-tools.js';
-import { mountShell } from './shell-ui.js';
+import { mountShell, coverUrl } from './shell-ui.js';
 import { shortcutHelpRows } from './reader-shortcuts.js';
 import { FIT_MODES, applyReaderFit, fitModeLabelKey } from './reader-fit.js';
 import { ReaderLoupe } from './reader-loupe.js';
@@ -21,8 +21,6 @@ bootPage('library');
 mountShell('library');
 
 const bookId = Number(new URLSearchParams(location.search).get('book'));
-const COVER_BASE = T.core?.convertFileSrc ? T.core.convertFileSrc('', 'mhcover').replace(/\/$/, '') : '';
-const coverUrl = (id, v = 0) => `${COVER_BASE}/${id}?v=${v ?? 0}`;
 const LARGE_BOOK_PAGES = 1200;                         // above this the large-book warning appears (once per book per session)
 
 // ---- state -----------------------------------------------------------------------------------------------

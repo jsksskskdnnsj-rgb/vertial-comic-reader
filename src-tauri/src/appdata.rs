@@ -166,7 +166,6 @@ pub fn set_data_dir(path: String) -> Result<String, String> {
 pub(crate) fn db_conn() -> Result<Connection, String> {
     let dir = data_dir()?;
     let conn = Connection::open(dir.join("mh-reader.db")).map_err(|e| e.to_string())?;
-    // v0.4: the design backend holds one long-lived connection to this same file;
     // wait on contention instead of failing with SQLITE_BUSY (both sides set this).
     conn.busy_timeout(std::time::Duration::from_millis(5000))
         .map_err(|e| e.to_string())?;
@@ -202,7 +201,6 @@ pub(crate) fn db_conn() -> Result<Connection, String> {
     if has_col == 0 {
         add_column(&conn, "ALTER TABLE shelf ADD COLUMN folder_id INTEGER")?;
     }
-    // v0.4 轻量迁移（同一 pragma 检查风格）：reader 后端需要的三个新列
     // scan_sig: 扫描签名（变更检测）；finished: 是否读完；cover_ver: 封面版本号（mhcover 缓存失效）
     for (col, ddl) in [
         ("scan_sig", "ALTER TABLE shelf ADD COLUMN scan_sig TEXT"),
@@ -250,7 +248,6 @@ pub(crate) fn db_conn() -> Result<Connection, String> {
     crate::shelf_scan::ensure_scan_tables(&conn)?;
     crate::merge::ensure_tables(&conn)?;
     crate::tags::migrate(&conn)?;
-    crate::metadata::store::migrate(&conn)?;
     Ok(conn)
 }
 

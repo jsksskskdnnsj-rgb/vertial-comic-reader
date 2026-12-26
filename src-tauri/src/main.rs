@@ -1,7 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-// v0.4 reader backend (split from design/claude-v04/reader_backend.rs; see
-// design/claude-v04/INTEGRATION_NOTES.md §3 for the shelf-unification decisions).
 // App shell pieces that used to live in this file are now paths / appdata /
 // config / shelf / window; main only wires plugins, protocols, and commands.
 mod adapters;
@@ -13,7 +11,6 @@ mod cache;
 mod chapters;
 mod commands;
 mod config;
-mod cosers;
 mod cover_protocol;
 mod db;
 mod error;
@@ -22,7 +19,6 @@ mod header_cache;
 mod library;
 mod merge;
 mod merge_manual;
-mod metadata;
 mod model;
 mod paths;
 mod pipeline;
@@ -50,7 +46,6 @@ fn main() {
         }))
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
-            // v0.4 reader backend wiring (design reader_backend.rs wiring block,
             // adapted to this crate's data_dir()/db_conn()).
             app.manage(shelf_scan::ScanHost::default());
             let dir = data_dir().map_err(|e| -> Box<dyn std::error::Error> { e.into() })?;
@@ -65,7 +60,6 @@ fn main() {
             conn.execute_batch(db::EDITED_DDL)?;
             conn.execute_batch(chapters::DDL)?;
             bookmarks::migrate(&conn)?;
-            metadata::store::migrate(&conn).map_err(|e| -> Box<dyn std::error::Error> { e.into() })?;
             let rdb: db::Db = std::sync::Arc::new(parking_lot::Mutex::new(conn));
             let limit = cache::load_limit(&dir);
             let cache = std::sync::Arc::new(cache::PageCache::open(dir.join("cache"), limit)?);
@@ -77,7 +71,6 @@ fn main() {
             let covers = dir.join("covers");
             cover_protocol::trim_covers(&covers, 512 << 20);
             app.manage(cover_protocol::CoversDir(std::sync::Arc::new(covers)));
-            // v0.6.4 system tray; a failure here must not stop the app, it only keeps close-to-tray off
             if let Err(e) = window::init_tray(app) {
                 eprintln!("tray: {}", e);
             }
@@ -106,12 +99,6 @@ fn main() {
                     .unwrap_or_else(|_| {
                         http::Response::builder().status(500).body(Vec::new()).unwrap()
                     });
-                responder.respond(resp);
-            });
-        })
-        .register_asynchronous_uri_scheme_protocol("mhremote", |_ctx, req, responder| {
-            tauri::async_runtime::spawn(async move {
-                let resp = metadata::remote::serve(req).await;
                 responder.respond(resp);
             });
         })
@@ -145,9 +132,6 @@ fn main() {
             window::win_start_drag,
             window::win_hide_if_tray,
             window::app_exit,
-            cosers::cosers_show,
-            cosers::cosers_hide,
-            cosers::cosers_close,
             window::take_drop_queue,
             shelf::folder_add,
             shelf::folder_list,
@@ -155,7 +139,6 @@ fn main() {
             shelf::folder_remove,
             shelf::folder_reorder,
             shelf::shelf_move,
-            // v0.4 reader core (design backend)
             commands::open_book,
             commands::rescan_book,
             commands::close_book,
@@ -166,22 +149,18 @@ fn main() {
             commands::cache_stats,
             commands::cache_set_limit,
             commands::cache_clear,
-            // v0.4 chapters
             chapters::get_chapter_defaults,
             chapters::set_chapter_defaults,
             chapters::set_book_chapter_settings,
             chapters::clear_book_chapter_settings,
             chapters::episode_info,
-            // v0.4 bookmarks
             bookmarks::add_bookmark,
             bookmarks::list_bookmarks,
             bookmarks::delete_bookmark,
             bookmarks::update_bookmark_note,
             bookmarks::reanchor_bookmark,
             bookmarks::bookmark_counts,
-            // v0.4 covers
             cover_protocol::ensure_cover,
-            // v0.4 adapters (INTEGRATION_NOTES §2.3)
             adapters::list_recent_books,
             adapters::list_recent_added,
             adapters::import_paths,
@@ -204,7 +183,6 @@ fn main() {
             merge_manual::group_restore_auto,
             adapters::reveal_book,
             adapters::relink_book,
-            // v0.5 library management + page edits (library.rs)
             library::reorder_pages,
             library::delete_pages,
             library::append_pages,
@@ -225,31 +203,6 @@ fn main() {
             tags::find_duplicate_books,
             backup::export_library_backup,
             backup::import_library_backup,
-            metadata::commands::metadata_get_config,
-            metadata::commands::metadata_set_config,
-            metadata::commands::metadata_search,
-            metadata::commands::metadata_detail,
-            metadata::commands::metadata_get,
-            metadata::commands::metadata_list_pending,
-            metadata::commands::metadata_bind,
-            metadata::commands::metadata_unbind,
-            metadata::commands::metadata_automatch,
-            metadata::commands::metadata_refresh_cover,
-            metadata::commands::metadata_cover_local_path,
-            metadata::commands::metadata_open_source_page,
-            metadata::commands::metadata_comic18_search_url,
-            metadata::commands::metadata_save_manual,
-            metadata::commands::metadata_refresh,
-            metadata::commands::metadata_shelf_index,
-            metadata::commands::metadata_cache_status,
-            metadata::clash::metadata_clash_import,
-            metadata::clash::metadata_clash_nodes,
-            metadata::proxy::metadata_proxy_status,
-            metadata::proxy::metadata_proxy_delay,
-            metadata::proxy::metadata_proxy_test,
-            metadata::proxy::metadata_proxy_stop,
-            metadata::custom::metadata_custom_parse,
-            metadata::custom::metadata_custom_test,
         ])
         .on_window_event(|window, event| match event {
             tauri::WindowEvent::DragDrop(tauri::DragDropEvent::Drop { paths, .. }) => {
@@ -270,7 +223,6 @@ fn main() {
                 if let Some(state) = app.try_state::<commands::ReaderState>() {
                     state.extractor.shutdown();
                 }
-                metadata::proxy::shutdown_core();
             }
         });
 }

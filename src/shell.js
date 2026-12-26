@@ -1,9 +1,4 @@
-// shell.js - shared page runtime (v0.6). Changes vs v0.5.1: t() no longer falls back to the other
-// language (a missing key shows the key itself and is logged once); every user-visible string
-// that was hardcoded (dialog buttons, modal close label, connection errors, "just now"/"x ago")
-// now comes from the dictionaries; dialogs resolve when closed with x/backdrop/Escape; prompt
-// dialogs can be prefilled and submit on Enter; data-i-placeholder is supported; fmtBytes and
-// setLang helpers added. Existing exports are unchanged.
+// shell.js - shared page runtime.
 import zh from './zh-CN.js';
 import en from './en.js';
 import { beginPage } from './page-life.js';
@@ -33,6 +28,7 @@ export function t(key, vars = {}) {
 }
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const errText = (e) => String(e?.detail ?? e?.message ?? e);
 
 export function ago(v) {
   if (!v) return '';

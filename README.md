@@ -64,7 +64,6 @@ mh-reader/
     settings.html      # 设置
     reader.html        # 阅读页（reader.js 虚拟列表）
     mh-ui.css          # 界面样式（末尾是 v0.7 柔光主题）
-  archive/legacy-ui/   # v0.3 旧界面存档，不打进安装包
   src-tauri/
     tauri.conf.json
     src/               # 命令、extractor、SQLite、mhpage / mhcover / mhfile

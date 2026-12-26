@@ -1,5 +1,4 @@
 //! Chapter modes (navigation/display layer ONLY).
-//! Split from design/claude-v04/reader_backend.rs `pub mod chapters`.
 //! None of this touches virtual pages, slicing, cache keys or the extraction queue. Episodes are derived
 //! on demand from (a) page NAMES already in pages_meta (folder mode) or (b) the page COUNT (pages mode),
 //! so changing mode or N never rescans files and never changes what the strip renders.

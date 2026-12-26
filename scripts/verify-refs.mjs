@@ -16,20 +16,13 @@ rescan_book close_book set_reading_window save_progress load_progress fix_page_d
 cache_clear get_chapter_defaults set_chapter_defaults set_book_chapter_settings clear_book_chapter_settings
 episode_info add_bookmark list_bookmarks delete_bookmark update_bookmark_note reanchor_bookmark bookmark_counts
 ensure_cover list_recent_books list_recent_added import_paths reveal_book relink_book reorder_pages delete_pages
-append_pages reset_page_edits page_edit_info shelf_rename book_reset_progress check_books_missing import_merged
+append_pages reset_page_edits page_edit_info page_edit_infos shelf_rename book_reset_progress check_books_missing import_merged
 library_stats set_banner_image reset_banner_image get_default_data_dir win_start_drag win_hide_if_tray app_exit
 scan_begin scan_status scan_cancel list_scan_issues folder_reorder import_scan_books
 merge_auto_get merge_auto_set list_merge_pending merge_detach resolve_merge_pending merge_books unmerge_book
 group_describe group_remove_members group_reorder group_move_member group_add_books group_split group_undo group_restore_auto
-metadata_clash_import metadata_clash_nodes metadata_proxy_delay metadata_proxy_test metadata_proxy_stop metadata_proxy_status
-metadata_custom_parse metadata_custom_test
 list_tags tag_create tag_rename tag_delete book_set_tags book_set_favorite books_tags_bulk find_duplicate_books
-export_library_backup import_library_backup
-metadata_get_config metadata_set_config metadata_search metadata_detail metadata_get metadata_list_pending
-metadata_bind metadata_unbind metadata_automatch metadata_refresh_cover metadata_cover_local_path
-metadata_open_source_page metadata_comic18_search_url metadata_save_manual metadata_refresh
-metadata_shelf_index metadata_cache_status
-cosers_show cosers_hide cosers_close`.split(/\s+/);
+export_library_backup import_library_backup`.split(/\s+/);
 
 const results = []; let failures = 0, warnings = 0;
 // Optional allow-list scripts/verify-refs.allow: lines "<text in message> :: <more text>" downgrade matching

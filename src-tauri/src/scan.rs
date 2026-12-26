@@ -1,5 +1,4 @@
 //! Read page list + dimensions from HEADERS ONLY
-//! (split from design/claude-v04/reader_backend.rs `pub mod scan`).
 
 use crate::error::ReaderError;
 use crate::model::*;
@@ -765,7 +764,6 @@ pub fn chapters(real: &[RealPage]) -> Vec<Chapter> {
 }
 
 /// Cheap change detector. Zip: size:mtime. Folder: count:total_len:max_mtime (one metadata walk).
-/// Images: constant (loose-image sets are not change-detected; INTEGRATION_NOTES §3).
 pub fn quick_sig(kind: SourceKind, path: &Path) -> Result<String, ReaderError> {
     let ms = |m: &std::fs::Metadata| {
         m.modified()

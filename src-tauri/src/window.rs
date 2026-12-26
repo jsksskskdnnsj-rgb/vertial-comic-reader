@@ -133,7 +133,6 @@ pub fn app_exit(app: AppHandle) -> Result<(), String> {
     if let Some(state) = app.try_state::<crate::commands::ReaderState>() {
         state.extractor.shutdown();
     }
-    crate::metadata::proxy::shutdown_core();
     app.exit(0);
     Ok(())
 }

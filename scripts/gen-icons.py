@@ -14,8 +14,7 @@ Two other drawings stay available:
     python scripts/gen-icons.py --preview-dir /tmp/icons
 
 Requires Pillow. This script always overwrites src-tauri/icons/. It is
-deterministic (no photos, no fonts) and is the source of the icon bytes in
-scripts/restore-binaries.json.
+deterministic (no photos, no fonts).
 
     icon.png             512
     128x128.png          128

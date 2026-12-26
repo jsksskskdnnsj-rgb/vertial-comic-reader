@@ -8,11 +8,7 @@
 //   chapters   -> get/set_chapter_defaults
 //   cache      -> cache_stats / cache_set_limit / cache_clear
 //   data dir   -> get_data_dir / pick_data_dir / set_data_dir / open_data_dir (behaviour unchanged)
-// v0.6 fixes: esc() was used but never imported, so the stats grid silently stayed empty; the
-// "clear library" button was labelled "clear cache" with a "no books" confirmation; the data-folder
-// row used the "Folders" and "Change image" strings; swatch labels are translated; stat label
-// "Pages" comes from the dictionaries; the dim slider also affects the default background.
-import { T, invoke, t, esc, toast, bootPage, prefs, confirmDialog, choiceDialog, lang, setLang } from './shell.js';
+import { T, invoke, t, esc, toast, bootPage, prefs, confirmDialog, choiceDialog, lang, setLang, errText } from './shell.js';
 import { lib } from './api.js';
 import { mountShell, applyBackground, applyAppearance, applyExtras } from './shell-ui.js';
 import { BORDER_PRESETS, BG_COLOR_PRESETS, BG_COLOR_DEFAULT, isHex } from './appearance-extras.js';
@@ -21,13 +17,11 @@ import { DEFAULT_CHROME_BLUR, DEFAULT_BG_BLUR, CHROME_BLUR_MAX, BG_BLUR_MAX } fr
 import { sanePages, DEFAULT_PAGES } from './chapters.js';
 import { setBackground, resetBackground, setBanner, resetBanner } from './theme-api.js';
 import { imageFilters } from './image-exts.js';
-import { mountNetworkEditor, readMountedNetwork } from './meta-net.js';
 import { WIDTH_PCT_MAX, WIDTH_PCT_MIN, clampWidthPct } from './layout.js';
 
 bootPage('settings');
 mountShell('settings');
 const $ = (id) => document.getElementById(id);
-const errText = (e) => String(e?.detail ?? e?.message ?? e);
 
 // ---- language ----------------------------------------------------------------------
 $('langSel').value = lang();
@@ -332,83 +326,6 @@ $('backupImport').addEventListener('click', async () => {
   try { await lib.importBackup(picked); toast(t('settings.backupImportDone')); setTimeout(() => location.reload(), 800); }
   catch (e) { toast(errText(e)); }
 });
-let metaCfg = {};
-async function loadMetaNet() {
-  const cfg = await lib.metadata.getConfig().catch(() => ({}));
-  $('metaProxy').value = cfg.proxyUrl || '';
-  $('metaBgmToken').value = cfg.bangumiToken || '';
-  $('metaSrcBgm').checked = cfg.sources?.bangumi !== false;
-  $('metaSrcMu').checked = cfg.sources?.mangaupdates !== false;
-  $('metaSrcAni').checked = cfg.sources?.anilist !== false;
-  $('metaSrcC18').checked = cfg.sources?.comic18 === true;
-  $('metaSrcMoe').checked = cfg.sources?.moegirl !== false;
-  $('metaSrcMdx').checked = cfg.sources?.mangadex !== false;
-  $('metaSrcJikan').checked = cfg.sources?.jikan !== false;
-  $('metaC18Domain').value = cfg.comic18Domain || '18comic.vip';
-  $('metaProxyBgm').checked = cfg.proxyPerSource?.bangumi !== false;
-  $('metaProxyMu').checked = cfg.proxyPerSource?.mangaupdates !== false;
-  $('metaProxyAni').checked = cfg.proxyPerSource?.anilist !== false;
-  $('metaProxyC18').checked = cfg.proxyPerSource?.comic18 !== false;
-  $('metaProxyMoe').checked = cfg.proxyPerSource?.moegirl !== false;
-  $('metaProxyMdx').checked = cfg.proxyPerSource?.mangadex !== false;
-  $('metaProxyJk').checked = cfg.proxyPerSource?.jikan !== false;
-  $('metaRate').value = String(cfg.rateLimitMs || 400);
-  $('metaAutoBind').checked = cfg.autoBindConfident !== false;
-  metaCfg = cfg;
-  mountNetworkEditor($('metaNetExtra'), { cfg, onSaved: (next) => { metaCfg = next; } });
-}
-function metaNetPayload() {
-  return {
-    ...metaCfg,
-    ...readMountedNetwork(),
-    bangumiToken: $('metaBgmToken').value.trim(),
-    proxyUrl: $('metaProxy').value.trim(),
-    proxyPerSource: {
-      bangumi: $('metaProxyBgm').checked,
-      mangaupdates: $('metaProxyMu').checked,
-      anilist: $('metaProxyAni').checked,
-      comic18: $('metaProxyC18').checked,
-      moegirl: $('metaProxyMoe').checked,
-      mangadex: $('metaProxyMdx').checked,
-      jikan: $('metaProxyJk').checked,
-    },
-    sources: {
-      bangumi: $('metaSrcBgm').checked,
-      mangaupdates: $('metaSrcMu').checked,
-      anilist: $('metaSrcAni').checked,
-      comic18: $('metaSrcC18').checked,
-      moegirl: $('metaSrcMoe').checked,
-      mangadex: $('metaSrcMdx').checked,
-      jikan: $('metaSrcJikan').checked,
-    },
-    comic18Domain: $('metaC18Domain').value.trim() || '18comic.vip',
-    rateLimitMs: Math.min(5000, Math.max(200, Number($('metaRate').value) || 400)),
-    autoBindConfident: $('metaAutoBind').checked,
-  };
-}
-$('metaSave')?.addEventListener('click', async () => {
-  try {
-    const next = metaNetPayload();
-    await lib.metadata.setConfig(next);
-    metaCfg = next;
-    toast(t('common.saved'));
-  }
-  catch (e) { toast(errText(e)); }
-});
-$('metaAutomatch')?.addEventListener('click', async () => {
-  if (!await confirmDialog({ title: t('meta.batchMatch'), message: t('meta.autoBindHelp'), ok: t('common.ok') })) return;
-  $('metaAutomatchOut').hidden = true;
-  try {
-    const rows = await lib.metadata.automatch(null, false);
-    const bound = rows.filter((r) => r.status === 'bound').length;
-    const pending = rows.filter((r) => r.status === 'pending').length;
-    const none = rows.filter((r) => r.status === 'none').length;
-    $('metaAutomatchOut').hidden = false;
-    $('metaAutomatchOut').textContent = t('meta.batchDone', { n: rows.length, bound, pending, none });
-    toast(t('common.saved'));
-  } catch (e) { toast(errText(e)); }
-});
-loadMetaNet();
 
 $('dupScan').addEventListener('click', async () => {
   const groups = await lib.tags.duplicates().catch(() => []);
